@@ -1,38 +1,17 @@
 <script setup>
-import { ref } from 'vue'
-import { simulateUsage } from '@/api/telcoApi'
+import { useFrmSimulacionConsumo } from './FrmSimulacionConsumo.js'
 
-const msisdn = ref('50370001111')
-const transactionType = ref('CALL_MIN')
-const quantity = ref(1)
-const loading = ref(false)
-const error = ref('')
-const result = ref(null)
-
-const transactionTypes = [
-  { title: 'Llamada (minutos)', value: 'CALL_MIN' },
-  { title: 'SMS', value: 'SMS' },
-  { title: 'Navegacion (MB)', value: 'NAVIGATION_MB' },
-]
-
-async function simular() {
-  error.value = ''
-  result.value = null
-
-  if (!msisdn.value?.trim() || !quantity.value || Number(quantity.value) <= 0) {
-    error.value = 'Completa MSISDN y una cantidad positiva.'
-    return
-  }
-
-  loading.value = true
-  try {
-    result.value = await simulateUsage(msisdn.value.trim(), transactionType.value, quantity.value)
-  } catch (err) {
-    error.value = err.message || 'No se pudo simular el consumo.'
-  } finally {
-    loading.value = false
-  }
-}
+const {
+  msisdn,
+  transactionType,
+  quantity,
+  loading,
+  alertType,
+  alertMessage,
+  result,
+  transactionTypes,
+  simular,
+} = useFrmSimulacionConsumo()
 </script>
 
 <template>
@@ -72,8 +51,14 @@ async function simular() {
       Simular
     </v-btn>
 
-    <v-alert v-if="error" type="error" class="mt-5" variant="tonal" density="comfortable">
-      {{ error }}
+    <v-alert
+      v-if="alertMessage"
+      :type="alertType"
+      class="mt-5"
+      variant="tonal"
+      density="comfortable"
+    >
+      {{ alertMessage }}
     </v-alert>
 
     <v-alert

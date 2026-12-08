@@ -9,8 +9,14 @@ src/
   api/                 cliente HTTP de la API
   forms/
     frmBusquedaCliente/
+      FrmBusquedaCliente.vue   # UI
+      FrmBusquedaCliente.js    # logica
     frmRecarga/
+      FrmRecarga.vue
+      FrmRecarga.js
     frmSimulacionConsumo/
+      FrmSimulacionConsumo.vue
+      FrmSimulacionConsumo.js
   layouts/             menu lateral y barra
   plugins/             Vuetify
   router/
