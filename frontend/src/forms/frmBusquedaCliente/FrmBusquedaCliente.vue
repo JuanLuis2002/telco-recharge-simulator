@@ -1,45 +1,17 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { getCustomerByDocument, getCustomerById, getCustomerByMsisdn } from '@/api/telcoApi'
+import { useFrmBusquedaCliente } from './FrmBusquedaCliente.js'
 
-const searchType = ref('msisdn')
-const searchValue = ref('50370001111')
-const loading = ref(false)
-const error = ref('')
-const customer = ref(null)
-
-const searchTypes = [
-  { title: 'MSISDN (linea)', value: 'msisdn' },
-  { title: 'Documento', value: 'document' },
-  { title: 'ID cliente', value: 'id' },
-]
-
-const lines = computed(() => customer.value?.lines || [])
-
-async function buscar() {
-  error.value = ''
-  customer.value = null
-  const value = searchValue.value?.trim()
-  if (!value) {
-    error.value = 'Ingresa un valor para buscar.'
-    return
-  }
-
-  loading.value = true
-  try {
-    if (searchType.value === 'id') {
-      customer.value = await getCustomerById(value)
-    } else if (searchType.value === 'document') {
-      customer.value = await getCustomerByDocument(value)
-    } else {
-      customer.value = await getCustomerByMsisdn(value)
-    }
-  } catch (err) {
-    error.value = err.message || 'No se pudo buscar el cliente.'
-  } finally {
-    loading.value = false
-  }
-}
+const {
+  searchType,
+  searchValue,
+  loading,
+  alertType,
+  alertMessage,
+  customer,
+  searchTypes,
+  lines,
+  buscar,
+} = useFrmBusquedaCliente()
 </script>
 
 <template>
@@ -70,8 +42,14 @@ async function buscar() {
       </v-col>
     </v-row>
 
-    <v-alert v-if="error" type="error" class="mt-5" variant="tonal" density="comfortable">
-      {{ error }}
+    <v-alert
+      v-if="alertMessage"
+      :type="alertType"
+      class="mt-5"
+      variant="tonal"
+      density="comfortable"
+    >
+      {{ alertMessage }}
     </v-alert>
 
     <template v-if="customer">

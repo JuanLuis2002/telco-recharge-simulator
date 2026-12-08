@@ -1,38 +1,17 @@
 <script setup>
-import { ref } from 'vue'
-import { rechargeLine } from '@/api/telcoApi'
+import { useFrmRecarga } from './FrmRecarga.js'
 
-const msisdn = ref('50370001111')
-const rechargeType = ref('BALANCE_USD')
-const amountInput = ref(5)
-const loading = ref(false)
-const error = ref('')
-const result = ref(null)
-
-const rechargeTypes = [
-  { title: 'Saldo USD', value: 'BALANCE_USD' },
-  { title: 'Datos MB', value: 'DATA_MB' },
-  { title: 'Datos GB', value: 'DATA_GB' },
-]
-
-async function recargar() {
-  error.value = ''
-  result.value = null
-
-  if (!msisdn.value?.trim() || !amountInput.value || Number(amountInput.value) <= 0) {
-    error.value = 'Completa MSISDN y un monto positivo.'
-    return
-  }
-
-  loading.value = true
-  try {
-    result.value = await rechargeLine(msisdn.value.trim(), rechargeType.value, amountInput.value)
-  } catch (err) {
-    error.value = err.message || 'No se pudo aplicar la recarga.'
-  } finally {
-    loading.value = false
-  }
-}
+const {
+  msisdn,
+  rechargeType,
+  amountInput,
+  loading,
+  alertType,
+  alertMessage,
+  result,
+  rechargeTypes,
+  recargar,
+} = useFrmRecarga()
 </script>
 
 <template>
@@ -67,8 +46,14 @@ async function recargar() {
       Aplicar recarga
     </v-btn>
 
-    <v-alert v-if="error" type="error" class="mt-5" variant="tonal" density="comfortable">
-      {{ error }}
+    <v-alert
+      v-if="alertMessage"
+      :type="alertType"
+      class="mt-5"
+      variant="tonal"
+      density="comfortable"
+    >
+      {{ alertMessage }}
     </v-alert>
 
     <v-alert v-if="result" type="success" class="mt-5" variant="tonal" density="comfortable">
