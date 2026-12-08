@@ -139,22 +139,22 @@ src/main/resources/db
 
 Do not rewrite the project from scratch: work on top of it, keeping the API contract.
 
-## Deployed API (VPS)
+## API desplegada (VPS)
 
-Base URL: `http://213.199.47.230:8080`
+URL base: `http://213.199.47.230:8080`
 
-| Method | Endpoint | What it does | JSON body |
-|--------|----------|--------------|-----------|
-| `GET` | `/api/customers/{customerId}` | Returns a customer with lines and balances | — (no body) |
-| `GET` | `/api/customers?documentNumber=…` | Lookup customer by document number | — (query param) |
-| `GET` | `/api/customers?msisdn=…` | Lookup customer by phone line (msisdn) | — (query param) |
-| `POST` | `/api/lines/{msisdn}/recharges` | Recharge USD balance or data package | see below |
-| `GET` | `/api/lines/{msisdn}/recharges` | Recharge history for a line | — (no body) |
-| `POST` | `/api/lines/{msisdn}/transactions/simulate` | Simulate call / SMS / data usage and charge | see below |
-| `GET` | `/api/lines/{msisdn}/transactions` | Usage history for a line | — (no body) |
-| `GET` | `/api/tariffs` | List configured tariffs | — (no body) |
+| Método | Endpoint | Qué hace | Cuerpo JSON |
+|--------|----------|----------|-------------|
+| `GET` | `/api/customers/{customerId}` | Devuelve un cliente con sus líneas y saldos | — (sin cuerpo) |
+| `GET` | `/api/customers?documentNumber=…` | Busca cliente por número de documento | — (query param) |
+| `GET` | `/api/customers?msisdn=…` | Busca cliente por línea (msisdn) | — (query param) |
+| `POST` | `/api/lines/{msisdn}/recharges` | Recarga saldo USD o paquete de datos | ver abajo |
+| `GET` | `/api/lines/{msisdn}/recharges` | Historial de recargas de una línea | — (sin cuerpo) |
+| `POST` | `/api/lines/{msisdn}/transactions/simulate` | Simula llamada / SMS / datos y cobra | ver abajo |
+| `GET` | `/api/lines/{msisdn}/transactions` | Historial de consumo de una línea | — (sin cuerpo) |
+| `GET` | `/api/tariffs` | Lista el tarifario configurado | — (sin cuerpo) |
 
-### Recharge JSON (`POST /api/lines/{msisdn}/recharges`)
+### JSON de recarga (`POST /api/lines/{msisdn}/recharges`)
 
 ```json
 { "rechargeType": "BALANCE_USD", "amountInput": 5.00 }
@@ -169,9 +169,9 @@ Base URL: `http://213.199.47.230:8080`
 ```
 
 `rechargeType`: `BALANCE_USD` | `DATA_MB` | `DATA_GB`  
-`amountInput`: number (USD amount, MB, or GB; `1 GB = 1024 MB`)
+`amountInput`: número (monto USD, MB o GB; `1 GB = 1024 MB`)
 
-### Usage simulation JSON (`POST /api/lines/{msisdn}/transactions/simulate`)
+### JSON de simulación de consumo (`POST /api/lines/{msisdn}/transactions/simulate`)
 
 ```json
 { "transactionType": "CALL_MIN", "quantity": 3 }
@@ -186,9 +186,9 @@ Base URL: `http://213.199.47.230:8080`
 ```
 
 `transactionType`: `CALL_MIN` | `SMS` | `NAVIGATION_MB`  
-`quantity`: number (minutes, SMS count, or MB)
+`quantity`: número (minutos, cantidad de SMS o MB)
 
-### Examples against the VPS
+### Ejemplos contra la VPS
 
 ```bash
 curl -s http://213.199.47.230:8080/api/customers/1
