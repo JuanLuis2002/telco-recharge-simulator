@@ -37,6 +37,13 @@ export function useFrmBusquedaCliente() {
       return
     }
 
+    if (searchType.value === 'id' && !/^\d+$/.test(value)) {
+      alertType.value = 'warning'
+      alertMessage.value =
+        'El id de cliente debe ser un numero. Si buscas por documento, cambia el tipo a Documento.'
+      return
+    }
+
     loading.value = true
     try {
       if (searchType.value === 'id') {
@@ -47,12 +54,15 @@ export function useFrmBusquedaCliente() {
         customer.value = await getCustomerByMsisdn(value)
       }
     } catch (err) {
-      if (err.status === 404) {
+      if (err.status === 404 || err.status === 400) {
         alertType.value = 'warning'
-        alertMessage.value = mensajeNoEncontrado(searchType.value, value)
+        alertMessage.value =
+          err.status === 404
+            ? mensajeNoEncontrado(searchType.value, value)
+            : 'Valor no valido para este tipo de busqueda. Revisa el tipo y el valor.'
       } else {
         alertType.value = 'error'
-        alertMessage.value = err.message || 'No se pudo buscar el cliente.'
+        alertMessage.value = 'No se pudo buscar el cliente.'
       }
     } finally {
       loading.value = false
