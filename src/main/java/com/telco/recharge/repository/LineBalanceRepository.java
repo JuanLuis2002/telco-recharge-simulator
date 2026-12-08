@@ -41,7 +41,10 @@ public class LineBalanceRepository {
                 balanceUsd, dataMb, Timestamps.now(), phoneLineId);
     }
 
-    /** Acredita USD y/o datos de forma atomica para que las recargas concurrentes no pierdan actualizaciones. */
+    /**
+     * Error 3 (concurrencia): acredita USD y/o datos de forma atomica
+     * para que las recargas concurrentes no pierdan actualizaciones.
+     */
     public int creditBalance(long phoneLineId, BigDecimal usdDelta, long dataMbDelta) {
         return jdbcTemplate.update(
                 "UPDATE line_balances SET balance_usd = balance_usd + ?, data_mb = data_mb + ?, "
@@ -50,7 +53,7 @@ public class LineBalanceRepository {
     }
 
     /**
-     * Debita USD y datos de forma atomica solo si la linea tiene saldo y paquete suficientes.
+     * Error 3 (concurrencia): debita USD y datos de forma atomica solo si hay saldo y paquete.
      * Devuelve 0 si no se actualizo la fila por fondos o paquete insuficientes.
      */
     public int debitIfSufficient(long phoneLineId, BigDecimal usdAmount, long dataMbAmount) {

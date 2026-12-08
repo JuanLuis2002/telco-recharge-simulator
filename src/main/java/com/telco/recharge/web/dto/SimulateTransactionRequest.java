@@ -12,6 +12,7 @@ import java.math.BigDecimal;
  */
 public record SimulateTransactionRequest(
         @NotNull(message = "transactionType is required") TransactionType transactionType,
+        // Error 4 (validaciones): antes solo exigia no nulo y aceptaba 0 o negativos.
         @NotNull(message = "quantity is required")
         @Positive(message = "quantity must be positive") BigDecimal quantity) {
 }

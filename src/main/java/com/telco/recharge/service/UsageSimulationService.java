@@ -73,6 +73,7 @@ public class UsageSimulationService {
             }
         }
 
+        // Error 3 (concurrencia): debito atomico condicionado al saldo disponible.
         int updated = balances.debitIfSufficient(line.id(), chargedUsd, dataMbToDebit);
         if (updated == 0) {
             return rejected(line, transactionType, quantity, balance);
@@ -93,6 +94,7 @@ public class UsageSimulationService {
                                            BigDecimal quantity,
                                            LineBalance balance) {
         String reason = "INSUFFICIENT_BALANCE";
+        // Error 5 (transacciones): antes el REJECTED no se guardaba. Ahora queda en el historial.
         long transactionId = transactions.insert(
                 line.id(),
                 transactionType,

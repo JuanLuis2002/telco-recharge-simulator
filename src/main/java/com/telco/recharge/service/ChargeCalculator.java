@@ -11,6 +11,7 @@ import java.math.RoundingMode;
 public class ChargeCalculator {
 
     public BigDecimal charge(RateTariff tariff, BigDecimal quantity) {
+        // Error 6 (negocio): antes se multiplicaba con double. Se corrigio usando BigDecimal.
         return tariff.costUsd().multiply(quantity).setScale(4, RoundingMode.HALF_UP);
     }
 }

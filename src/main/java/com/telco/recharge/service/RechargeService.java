@@ -57,11 +57,13 @@ public class RechargeService {
                 dataMbDelta = amountInput.longValue();
             }
             case DATA_GB -> {
+                // Error 1 (negocio): antes se multiplicaba por 1000. Se corrigio usando 1024 MB por GB.
                 convertedMb = amountInput.multiply(BigDecimal.valueOf(1024));
                 dataMbDelta = convertedMb.longValue();
             }
         }
 
+        // Error 3 (concurrencia): credito atomico en vez de leer-calcular-escribir, para no perder updates.
         balances.creditBalance(line.id(), usdDelta, dataMbDelta);
         LineBalance updated = balances.findByPhoneLineId(line.id())
                 .orElseThrow(() -> new BalanceNotFoundException(msisdn));

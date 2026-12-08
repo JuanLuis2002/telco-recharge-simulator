@@ -12,6 +12,7 @@ import java.math.BigDecimal;
  */
 public record RechargeRequest(
         @NotNull(message = "rechargeType is required") RechargeType rechargeType,
+        // Error 4 (validaciones): antes solo exigia no nulo y aceptaba 0 o negativos.
         @NotNull(message = "amountInput is required")
         @Positive(message = "amountInput must be positive") BigDecimal amountInput) {
 }
