@@ -6,6 +6,8 @@ A Spring Boot REST service that simulates prepaid line recharges (USD balance an
 packages) and network usage (calls, SMS, navigation), charging each operation against a
 configurable tariff table.
 
+> Versión en español: [`README_ES.md`](README_ES.md)
+
 ---
 
 ## What you receive
