@@ -9,6 +9,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,10 +27,14 @@ public class PhoneLineRepository {
 
     private static final RowMapper<CustomerProfile.LineView> LINE_VIEW_MAPPER = (rs, rowNum) -> {
         PhoneLine line = LINE_MAPPER.mapRow(rs, rowNum);
+        BigDecimal balanceUsd = rs.getBigDecimal("balance_usd");
+        if (balanceUsd != null) {
+            balanceUsd = balanceUsd.setScale(4, RoundingMode.HALF_UP);
+        }
         LineBalance balance = new LineBalance(
                 rs.getLong("balance_id"),
                 line.id(),
-                rs.getBigDecimal("balance_usd"),
+                balanceUsd,
                 rs.getLong("data_mb"),
                 Timestamps.parse(rs.getString("balance_updated_at")));
         return new CustomerProfile.LineView(line, balance);
