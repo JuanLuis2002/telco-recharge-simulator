@@ -4,6 +4,8 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.sqlite.SQLiteConfig;
+import org.sqlite.SQLiteDataSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -28,14 +30,23 @@ public class SqliteDataSourceConfig {
             Files.createDirectories(databaseFile.getParent());
         }
 
+        // Error 3 (concurrencia): WAL + busy_timeout reales via SQLiteConfig
+        // (el PRAGMA en connectionInitSql no alcanzaba y CI fallaba con SQLITE_BUSY).
+        SQLiteConfig sqliteConfig = new SQLiteConfig();
+        sqliteConfig.setBusyTimeout(30_000);
+        sqliteConfig.setJournalMode(SQLiteConfig.JournalMode.WAL);
+        sqliteConfig.enforceForeignKeys(true);
+
+        SQLiteDataSource sqliteDataSource = new SQLiteDataSource(sqliteConfig);
+        sqliteDataSource.setUrl("jdbc:sqlite:" + databaseFile);
+
         HikariConfig config = new HikariConfig();
         config.setPoolName("telco-sqlite-pool");
-        config.setJdbcUrl("jdbc:sqlite:" + databaseFile);
-        config.setDriverClassName("org.sqlite.JDBC");
-        config.setMaximumPoolSize(properties.poolSize());
+        config.setDataSource(sqliteDataSource);
+        // Error 3 (concurrencia): SQLite no tolera bien varios writers del pool;
+        // con pool > 1 CI falla con SQLITE_BUSY. Un solo writer + updates atomicos basta.
+        config.setMaximumPoolSize(1);
         config.setMinimumIdle(1);
-        // Error 3 (concurrencia): busy_timeout evita fallos al pelear el lock de SQLite entre requests.
-        config.setConnectionInitSql("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
 
         log.info("Using SQLite database file {}", databaseFile);
         return new HikariDataSource(config);
