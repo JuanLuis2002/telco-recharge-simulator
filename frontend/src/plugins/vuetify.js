@@ -8,19 +8,45 @@ export default createVuetify({
   components,
   directives,
   theme: {
-    defaultTheme: 'telco',
+    defaultTheme: 'telcoDark',
     themes: {
-      telco: {
-        dark: false,
+      telcoDark: {
+        dark: true,
         colors: {
-          primary: '#019DF4',
-          secondary: '#0B1C2C',
-          background: '#EEF3F8',
-          surface: '#FFFFFF',
-          error: '#C62828',
-          success: '#2E7D32',
+          primary: '#2196F3',
+          secondary: '#121212',
+          background: '#0E0E0E',
+          surface: '#1E1E1E',
+          'surface-bright': '#2A2A2A',
+          'on-surface': '#E8E8E8',
+          'on-background': '#E8E8E8',
+          error: '#EF5350',
+          success: '#66BB6A',
+          warning: '#FFA726',
+          info: '#42A5F5',
         },
       },
+    },
+  },
+  defaults: {
+    VCard: {
+      rounded: 'lg',
+      elevation: 0,
+      border: true,
+    },
+    VBtn: {
+      rounded: 'md',
+      elevation: 0,
+    },
+    VTextField: {
+      variant: 'outlined',
+      density: 'comfortable',
+      color: 'primary',
+    },
+    VSelect: {
+      variant: 'outlined',
+      density: 'comfortable',
+      color: 'primary',
     },
   },
 })

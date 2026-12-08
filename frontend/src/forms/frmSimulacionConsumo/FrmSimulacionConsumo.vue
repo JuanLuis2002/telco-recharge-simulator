@@ -36,30 +36,24 @@ async function simular() {
 </script>
 
 <template>
-  <v-card class="pa-4" rounded="lg" elevation="2">
-    <v-card-title class="text-h5 font-weight-bold px-0">
-      Simulacion de consumo
-    </v-card-title>
-    <v-card-subtitle class="px-0 mb-4">
-      Simula minutos, SMS o navegacion y muestra el saldo resultante.
-    </v-card-subtitle>
+  <v-card class="pa-6" color="surface">
+    <div class="mb-6">
+      <div class="text-h5 font-weight-bold">Simulacion de consumo</div>
+      <div class="text-body-2 text-medium-emphasis mt-1">
+        Simula minutos, SMS o navegacion y muestra el saldo resultante.
+      </div>
+    </div>
 
     <v-row dense>
       <v-col cols="12" md="4">
-        <v-text-field
-          v-model="msisdn"
-          label="MSISDN"
-          variant="outlined"
-          density="comfortable"
-        />
+        <v-text-field v-model="msisdn" label="MSISDN" hide-details />
       </v-col>
       <v-col cols="12" md="4">
         <v-select
           v-model="transactionType"
           :items="transactionTypes"
           label="Tipo de consumo"
-          variant="outlined"
-          density="comfortable"
+          hide-details
         />
       </v-col>
       <v-col cols="12" md="4">
@@ -69,25 +63,25 @@ async function simular() {
           min="1"
           step="1"
           label="Cantidad"
-          variant="outlined"
-          density="comfortable"
+          hide-details
         />
       </v-col>
     </v-row>
 
-    <v-btn color="primary" size="large" class="mt-2" :loading="loading" @click="simular">
+    <v-btn color="primary" size="large" class="mt-6" :loading="loading" @click="simular">
       Simular
     </v-btn>
 
-    <v-alert v-if="error" type="error" class="mt-4" variant="tonal">
+    <v-alert v-if="error" type="error" class="mt-5" variant="tonal" density="comfortable">
       {{ error }}
     </v-alert>
 
     <v-alert
       v-if="result"
       :type="result.status === 'COMPLETED' ? 'success' : 'warning'"
-      class="mt-4"
+      class="mt-5"
       variant="tonal"
+      density="comfortable"
     >
       Estado: {{ result.status }}
       <template v-if="result.failureReason"> ({{ result.failureReason }})</template>

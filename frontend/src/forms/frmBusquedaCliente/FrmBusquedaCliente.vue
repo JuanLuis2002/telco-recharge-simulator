@@ -43,60 +43,54 @@ async function buscar() {
 </script>
 
 <template>
-  <v-card class="pa-4" rounded="lg" elevation="2">
-    <v-card-title class="text-h5 font-weight-bold px-0">
-      Busqueda de cliente
-    </v-card-title>
-    <v-card-subtitle class="px-0 mb-4">
-      Consulta por id, documento o numero de linea.
-    </v-card-subtitle>
+  <v-card class="pa-6" color="surface">
+    <div class="mb-6">
+      <div class="text-h5 font-weight-bold">Busqueda de cliente</div>
+      <div class="text-body-2 text-medium-emphasis mt-1">
+        Consulta por id, documento o numero de linea.
+      </div>
+    </div>
 
     <v-row dense>
       <v-col cols="12" md="4">
-        <v-select
-          v-model="searchType"
-          :items="searchTypes"
-          label="Tipo de busqueda"
-          variant="outlined"
-          density="comfortable"
-        />
+        <v-select v-model="searchType" :items="searchTypes" label="Tipo de busqueda" hide-details />
       </v-col>
       <v-col cols="12" md="5">
         <v-text-field
           v-model="searchValue"
           label="Valor"
-          variant="outlined"
-          density="comfortable"
+          hide-details
           @keyup.enter="buscar"
         />
       </v-col>
       <v-col cols="12" md="3" class="d-flex align-center">
-        <v-btn
-          color="primary"
-          block
-          size="large"
-          :loading="loading"
-          @click="buscar"
-        >
+        <v-btn color="primary" block size="large" :loading="loading" @click="buscar">
           Buscar
         </v-btn>
       </v-col>
     </v-row>
 
-    <v-alert v-if="error" type="error" class="mt-3" variant="tonal">
+    <v-alert v-if="error" type="error" class="mt-5" variant="tonal" density="comfortable">
       {{ error }}
     </v-alert>
 
     <template v-if="customer">
-      <v-divider class="my-4" />
-      <div class="text-h6 mb-2">{{ customer.fullName }}</div>
-      <v-chip class="mr-2 mb-2" color="primary" variant="tonal">ID {{ customer.id }}</v-chip>
-      <v-chip class="mr-2 mb-2" variant="tonal">Doc {{ customer.documentNumber }}</v-chip>
-      <v-chip class="mb-4" :color="customer.status === 'ACTIVE' ? 'success' : 'error'" variant="tonal">
-        {{ customer.status }}
-      </v-chip>
+      <v-divider class="my-6" />
 
-      <v-table density="comfortable">
+      <div class="d-flex flex-wrap align-center ga-2 mb-4">
+        <div class="text-h6 font-weight-medium mr-2">{{ customer.fullName }}</div>
+        <v-chip size="small" color="primary" variant="outlined">ID {{ customer.id }}</v-chip>
+        <v-chip size="small" variant="outlined">Doc {{ customer.documentNumber }}</v-chip>
+        <v-chip
+          size="small"
+          :color="customer.status === 'ACTIVE' ? 'success' : 'error'"
+          variant="outlined"
+        >
+          {{ customer.status }}
+        </v-chip>
+      </div>
+
+      <v-table class="rounded-lg" density="comfortable">
         <thead>
           <tr>
             <th>MSISDN</th>
@@ -109,7 +103,15 @@ async function buscar() {
         <tbody>
           <tr v-for="line in lines" :key="line.id">
             <td>{{ line.msisdn }}</td>
-            <td>{{ line.lineStatus }}</td>
+            <td>
+              <v-chip
+                size="x-small"
+                :color="line.lineStatus === 'ACTIVE' ? 'success' : 'warning'"
+                variant="outlined"
+              >
+                {{ line.lineStatus }}
+              </v-chip>
+            </td>
             <td>{{ line.balance?.balanceUsd ?? 'Sin saldo' }}</td>
             <td>{{ line.balance?.dataMb ?? '-' }}</td>
             <td>{{ line.primary ? 'Si' : 'No' }}</td>
