@@ -207,3 +207,24 @@ curl -s -X POST http://213.199.47.230:8080/api/lines/50370001111/transactions/si
 
 curl -s http://213.199.47.230:8080/api/tariffs
 ```
+
+## Frontend (Vue + Vuetify)
+
+La UI vive en la carpeta `frontend/`.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Con Docker (API + frontend):
+
+```bash
+SERVER_PORT=8080 FRONTEND_PORT=3000 docker compose up --build
+```
+
+- API: `http://213.199.47.230:8080`
+- Frontend: `http://213.199.47.230:3000`
+
+Detalle: [`frontend/README.md`](frontend/README.md).

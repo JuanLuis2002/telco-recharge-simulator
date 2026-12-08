@@ -15,5 +15,20 @@ services:
     mem_limit: 1g
     restart: unless-stopped
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    image: telco-frontend:latest
+    container_name: telco-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - telco-recharge-simulator
+    mem_limit: 256m
+    restart: unless-stopped
+
 volumes:
   telco-data:
