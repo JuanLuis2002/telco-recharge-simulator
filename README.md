@@ -139,6 +139,52 @@ src/main/resources/db
 
 Do not rewrite the project from scratch: work on top of it, keeping the API contract.
 
+## Nota de defectos
+
+Trabajo aplicado en la rama `develop` del fork.
+
+### Error 1 — Conversion GB → MB incorrecta (negocio)
+
+- **Que:** En recargas `DATA_GB` se multiplicaba por 1000 en lugar de 1024.
+- **Repro:** `POST /api/lines/50370001111/recharges` con `{"rechargeType":"DATA_GB","amountInput":2}` (esperaba 2048 MB).
+- **Fix:** Multiplicar por `1024` en `RechargeService`.
+- **Prueba:** `convertsGigabytesUsing1024Megabytes`.
+
+### Error 2 — Tarifa inactiva tomada como vigente (SQLite / consulta)
+
+- **Que:** `RateTariffRepository` no filtraba `active = 1`; para `CALL_MIN` tomaba la fila inactiva a $0.50 en vez de $0.15.
+- **Repro:** Simular llamada y comparar el cobro contra el tarifario activo.
+- **Fix:** `WHERE … AND active = 1`.
+- **Prueba:** `consumesMinutesFromTheBalance`.
+
+### Error 3 — Perdida de updates concurrentes (concurrencia)
+
+- **Que:** Credito/debito con leer–calcular–escribir; dos recargas a la vez podian pisarse. SQLite tambien fallaba con `SQLITE_BUSY`.
+- **Repro:** Dos `POST` de +5 USD en paralelo; el saldo debia subir +10.
+- **Fix:** Updates atomicos (`creditBalance` / `debitIfSufficient`), WAL + `busy_timeout`, pool de 1 writer y reintento ante busy.
+- **Prueba:** `concurrentUsdRechargesDoNotLoseUpdates`.
+
+### Error 4 — Validacion debil de montos (validaciones)
+
+- **Que:** Se aceptaban `amountInput` / `quantity` menores o iguales a 0.
+- **Repro:** Recarga o simulacion con `-5` o `0` (debia responder 400).
+- **Fix:** `@Positive` en los DTOs.
+- **Pruebas:** `rejectsNonPositiveAmount`, `rejectsNonPositiveQuantity`.
+
+### Error 5 — Operaciones REJECTED no persistian (transacciones)
+
+- **Que:** Sin saldo suficiente la simulacion respondia `REJECTED` pero no quedaba en el historial.
+- **Repro:** Simular consumo que exceda el saldo y consultar `/transactions`.
+- **Fix:** Persistir tambien el registro `REJECTED` en `UsageSimulationService`.
+- **Prueba:** `recordsRejectedUsageWhenBalanceIsInsufficient`.
+
+### Error 6 — Calculo de cobro con `double` (negocio / dinero)
+
+- **Que:** `ChargeCalculator` multiplicaba con `double` y generaba ruido de punto flotante.
+- **Repro:** Cargos de SMS/llamadas; saldos con residuos tipo `10.149999…`.
+- **Fix:** `BigDecimal` + `setScale(4, HALF_UP)` en cobro y lecturas de saldo.
+- **Prueba:** `completesAnSmsAndChargesTheTariff`.
+
 ## API desplegada (VPS)
 
 URL base: `http://213.199.47.230:8080`
