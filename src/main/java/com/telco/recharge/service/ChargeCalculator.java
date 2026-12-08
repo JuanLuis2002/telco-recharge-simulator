@@ -4,14 +4,13 @@ import com.telco.recharge.domain.RateTariff;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /** Prices a quantity of billable units with the tariff of the requested transaction. */
 @Component
 public class ChargeCalculator {
 
     public BigDecimal charge(RateTariff tariff, BigDecimal quantity) {
-        double unitCost = tariff.costUsd().doubleValue();
-        double total = unitCost * quantity.doubleValue();
-        return BigDecimal.valueOf(total);
+        return tariff.costUsd().multiply(quantity).setScale(4, RoundingMode.HALF_UP);
     }
 }

@@ -38,9 +38,38 @@ class UsageSimulationApiTest extends AbstractApiTest {
                 SimulationResponse.class);
 
         assertThat(response.status()).isEqualTo("COMPLETED");
-        assertThat(response.chargedUsd().signum()).isPositive();
+        assertThat(response.chargedUsd()).isEqualByComparingTo("0.30");
         assertThat(response.balanceUsd()).isEqualByComparingTo(balanceBefore.subtract(response.chargedUsd()));
         assertThat(response.dataMbConsumed()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void recordsRejectedUsageWhenBalanceIsInsufficient() {
+        String lowBalanceMsisdn = "50370003333";
+        int before = get("/api/lines/" + lowBalanceMsisdn + "/transactions", Object[].class).length;
+
+        SimulationResponse response = post("/api/lines/" + lowBalanceMsisdn + "/transactions/simulate",
+                Map.of("transactionType", "CALL_MIN", "quantity", 10),
+                SimulationResponse.class);
+
+        assertThat(response.status()).isEqualTo("REJECTED");
+        assertThat(response.failureReason()).isEqualTo("INSUFFICIENT_BALANCE");
+        assertThat(response.transactionId()).isPositive();
+
+        Object[] after = get("/api/lines/" + lowBalanceMsisdn + "/transactions", Object[].class);
+        assertThat(after).hasSize(before + 1);
+    }
+
+    @Test
+    void rejectsNonPositiveQuantity() {
+        org.springframework.web.client.RestClientResponseException error =
+                org.assertj.core.api.Assertions.catchThrowableOfType(
+                        () -> post("/api/lines/" + ACTIVE_MSISDN + "/transactions/simulate",
+                                Map.of("transactionType", "SMS", "quantity", 0),
+                                SimulationResponse.class),
+                        org.springframework.web.client.RestClientResponseException.class);
+
+        assertThat(error.getStatusCode().value()).isEqualTo(400);
     }
 
     @Test

@@ -34,6 +34,7 @@ public class SqliteDataSourceConfig {
         config.setDriverClassName("org.sqlite.JDBC");
         config.setMaximumPoolSize(properties.poolSize());
         config.setMinimumIdle(1);
+        config.setConnectionInitSql("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
 
         log.info("Using SQLite database file {}", databaseFile);
         return new HikariDataSource(config);
