@@ -47,6 +47,7 @@ const currentTitle = computed(() => {
           v-for="item in items"
           :key="item.to"
           :to="item.to"
+          :active="route.path === item.to"
           :prepend-icon="item.icon"
           :title="item.title"
           rounded="lg"
