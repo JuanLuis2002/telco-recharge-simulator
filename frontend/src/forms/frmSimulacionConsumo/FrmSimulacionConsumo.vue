@@ -15,7 +15,7 @@ const {
 </script>
 
 <template>
-  <v-card class="pa-6" color="surface">
+  <v-card class="pa-4 pa-md-6" color="surface">
     <div class="mb-6">
       <div class="text-h5 font-weight-bold">Simulacion de consumo</div>
       <div class="text-body-2 text-medium-emphasis mt-1">

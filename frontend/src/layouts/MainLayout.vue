@@ -1,9 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useDisplay } from 'vuetify'
 
 const route = useRoute()
-const drawer = ref(true)
+const { mdAndUp } = useDisplay()
+const drawer = ref(false)
 
 const items = [
   { title: 'Busqueda de cliente', to: '/', icon: 'mdi-account-search' },
@@ -14,6 +16,23 @@ const items = [
 const currentTitle = computed(() => {
   return items.find((item) => item.to === route.path)?.title || 'Telco Recharge'
 })
+
+watch(
+  mdAndUp,
+  (isDesktop) => {
+    drawer.value = isDesktop
+  },
+  { immediate: true },
+)
+
+watch(
+  () => route.path,
+  () => {
+    if (!mdAndUp.value) {
+      drawer.value = false
+    }
+  },
+)
 </script>
 
 <template>
@@ -22,8 +41,8 @@ const currentTitle = computed(() => {
       v-model="drawer"
       color="secondary"
       width="280"
-      permanent
-      :rail="false"
+      :permanent="mdAndUp"
+      :temporary="!mdAndUp"
     >
       <div class="pa-5">
         <div class="d-flex align-center ga-3">
@@ -58,14 +77,14 @@ const currentTitle = computed(() => {
     </v-navigation-drawer>
 
     <v-app-bar color="primary" flat height="56">
-      <v-app-bar-nav-icon class="d-lg-none" @click="drawer = !drawer" />
-      <v-app-bar-title class="font-weight-medium">
+      <v-app-bar-nav-icon v-if="!mdAndUp" @click="drawer = !drawer" />
+      <v-app-bar-title class="font-weight-medium text-truncate">
         {{ currentTitle }}
       </v-app-bar-title>
     </v-app-bar>
 
     <v-main>
-      <v-container class="py-8" fluid>
+      <v-container class="py-4 py-md-8 px-3 px-md-6" fluid>
         <router-view />
       </v-container>
     </v-main>
