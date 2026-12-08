@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntSupplier;
@@ -15,12 +16,17 @@ import java.util.function.IntSupplier;
 @Repository
 public class LineBalanceRepository {
 
+    // SQLite REAL introduce ruido binario (ej. 10.149999...); se normaliza a 4 decimales.
     private static final RowMapper<LineBalance> ROW_MAPPER = (rs, rowNum) -> new LineBalance(
             rs.getLong("id"),
             rs.getLong("phone_line_id"),
-            rs.getBigDecimal("balance_usd"),
+            money(rs.getBigDecimal("balance_usd")),
             rs.getLong("data_mb"),
             Timestamps.parse(rs.getString("updated_at")));
+
+    private static BigDecimal money(BigDecimal value) {
+        return value == null ? null : value.setScale(4, RoundingMode.HALF_UP);
+    }
 
     private final JdbcTemplate jdbcTemplate;
 
