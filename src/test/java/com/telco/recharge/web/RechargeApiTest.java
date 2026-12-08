@@ -52,6 +52,54 @@ class RechargeApiTest extends AbstractApiTest {
         assertThat(after).hasSize(before + 1);
     }
 
+    @Test
+    void convertsGigabytesUsing1024Megabytes() {
+        CustomerResponse before = get("/api/customers?msisdn=" + ACTIVE_MSISDN, CustomerResponse.class);
+        long dataBefore = balanceOf(before).dataMb();
+
+        RechargeResponse response = post("/api/lines/" + ACTIVE_MSISDN + "/recharges",
+                Map.of("rechargeType", "DATA_GB", "amountInput", 2),
+                RechargeResponse.class);
+
+        assertThat(response.convertedMb()).isEqualByComparingTo("2048");
+        assertThat(response.dataMb()).isEqualTo(dataBefore + 2048);
+    }
+
+    @Test
+    void rejectsNonPositiveAmount() {
+        org.springframework.web.client.RestClientResponseException error =
+                org.assertj.core.api.Assertions.catchThrowableOfType(
+                        () -> post("/api/lines/" + ACTIVE_MSISDN + "/recharges",
+                                Map.of("rechargeType", "BALANCE_USD", "amountInput", -5),
+                                RechargeResponse.class),
+                        org.springframework.web.client.RestClientResponseException.class);
+
+        assertThat(error.getStatusCode().value()).isEqualTo(400);
+    }
+
+    @Test
+    void concurrentUsdRechargesDoNotLoseUpdates() throws Exception {
+        CustomerResponse before = get("/api/customers?msisdn=" + ACTIVE_MSISDN, CustomerResponse.class);
+        BigDecimal balanceBefore = balanceOf(before).balanceUsd();
+
+        var first = java.util.concurrent.CompletableFuture.supplyAsync(() ->
+                post("/api/lines/" + ACTIVE_MSISDN + "/recharges",
+                        Map.of("rechargeType", "BALANCE_USD", "amountInput", 5),
+                        RechargeResponse.class));
+        var second = java.util.concurrent.CompletableFuture.supplyAsync(() ->
+                post("/api/lines/" + ACTIVE_MSISDN + "/recharges",
+                        Map.of("rechargeType", "BALANCE_USD", "amountInput", 5),
+                        RechargeResponse.class));
+
+        java.util.concurrent.CompletableFuture.allOf(first, second).join();
+        assertThat(first.join().operationId()).isPositive();
+        assertThat(second.join().operationId()).isPositive();
+
+        CustomerResponse after = get("/api/customers?msisdn=" + ACTIVE_MSISDN, CustomerResponse.class);
+        assertThat(balanceOf(after).balanceUsd())
+                .isEqualByComparingTo(balanceBefore.add(new BigDecimal("10")));
+    }
+
     private static CustomerResponse.BalanceDto balanceOf(CustomerResponse customer) {
         return customer.lines().stream()
                 .filter(line -> line.msisdn().equals(ACTIVE_MSISDN))

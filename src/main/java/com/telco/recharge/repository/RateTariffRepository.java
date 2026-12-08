@@ -26,9 +26,11 @@ public class RateTariffRepository {
     }
 
     public RateTariff findByTransactionType(TransactionType transactionType) {
+        // Error 2 (SQLite): antes no filtraba active y tomaba la tarifa inactiva de CALL_MIN (0.50).
+        // Se corrigio exigiendo active = 1 para usar la tarifa vigente (0.15).
         List<RateTariff> found = jdbcTemplate.query(
                 "SELECT id, transaction_type, unit_label, cost_usd, active FROM rate_tariffs "
-                        + "WHERE transaction_type = ?",
+                        + "WHERE transaction_type = ? AND active = 1 ORDER BY id",
                 ROW_MAPPER, transactionType.name());
         return found.isEmpty() ? null : found.getFirst();
     }

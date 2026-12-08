@@ -12,6 +12,7 @@ import com.telco.recharge.repository.RateTariffRepository;
 import com.telco.recharge.repository.UsageTransactionRepository;
 import com.telco.recharge.support.Timestamps;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -43,6 +44,7 @@ public class UsageSimulationService {
         this.calculator = calculator;
     }
 
+    @Transactional
     public UsageSimulationResult simulate(String msisdn, TransactionType transactionType, BigDecimal quantity) {
         PhoneLine line = lines.findByMsisdn(msisdn)
                 .orElseThrow(() -> new LineNotFoundException(msisdn));
@@ -53,41 +55,37 @@ public class UsageSimulationService {
             throw new IllegalStateException("No tariff configured for " + transactionType);
         }
 
-        BigDecimal newBalanceUsd = balance.balanceUsd();
-        long newDataMb = balance.dataMb();
         BigDecimal chargedUsd = BigDecimal.ZERO;
         BigDecimal dataMbConsumed = BigDecimal.ZERO;
+        long dataMbToDebit = 0L;
 
         switch (transactionType) {
             case CALL_MIN, SMS -> {
-                BigDecimal charge = calculator.charge(tariff, quantity);
-                if (charge.compareTo(balance.balanceUsd()) > 0) {
-                    return rejected(line, transactionType, quantity, balance);
-                }
-                chargedUsd = charge;
-                newBalanceUsd = balance.balanceUsd().subtract(charge);
+                chargedUsd = calculator.charge(tariff, quantity);
             }
             case NAVIGATION_MB -> {
                 long requestedMb = quantity.longValue();
                 long fromPackage = Math.min(balance.dataMb(), requestedMb);
                 long excessMb = requestedMb - fromPackage;
-                BigDecimal charge = calculator.charge(tariff, BigDecimal.valueOf(excessMb));
-                if (charge.compareTo(balance.balanceUsd()) > 0) {
-                    return rejected(line, transactionType, quantity, balance);
-                }
-                chargedUsd = charge;
+                chargedUsd = calculator.charge(tariff, BigDecimal.valueOf(excessMb));
                 dataMbConsumed = BigDecimal.valueOf(requestedMb);
-                newDataMb = balance.dataMb() - fromPackage;
-                newBalanceUsd = balance.balanceUsd().subtract(charge);
+                dataMbToDebit = fromPackage;
             }
         }
 
-        balances.updateBalance(line.id(), newBalanceUsd, newDataMb);
+        // Error 3 (concurrencia): debito atomico condicionado al saldo disponible.
+        int updated = balances.debitIfSufficient(line.id(), chargedUsd, dataMbToDebit);
+        if (updated == 0) {
+            return rejected(line, transactionType, quantity, balance);
+        }
+
+        LineBalance after = balances.findByPhoneLineId(line.id())
+                .orElseThrow(() -> new BalanceNotFoundException(msisdn));
         long transactionId = transactions.insert(line.id(), transactionType, quantity, chargedUsd,
                 dataMbConsumed, TransactionStatus.COMPLETED, null);
 
         return new UsageSimulationResult(transactionId, line.msisdn(), transactionType, quantity,
-                chargedUsd, dataMbConsumed, TransactionStatus.COMPLETED, null, newBalanceUsd, newDataMb,
+                chargedUsd, dataMbConsumed, TransactionStatus.COMPLETED, null, after.balanceUsd(), after.dataMb(),
                 Instant.now());
     }
 
@@ -96,7 +94,16 @@ public class UsageSimulationService {
                                            BigDecimal quantity,
                                            LineBalance balance) {
         String reason = "INSUFFICIENT_BALANCE";
-        return new UsageSimulationResult(0L, line.msisdn(), transactionType, quantity,
+        // Error 5 (transacciones): antes el REJECTED no se guardaba. Ahora queda en el historial.
+        long transactionId = transactions.insert(
+                line.id(),
+                transactionType,
+                quantity,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                TransactionStatus.REJECTED,
+                reason);
+        return new UsageSimulationResult(transactionId, line.msisdn(), transactionType, quantity,
                 BigDecimal.ZERO, BigDecimal.ZERO, TransactionStatus.REJECTED, reason,
                 balance.balanceUsd(), balance.dataMb(), Timestamps.parse(Timestamps.now()));
     }

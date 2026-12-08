@@ -34,6 +34,8 @@ public class SqliteDataSourceConfig {
         config.setDriverClassName("org.sqlite.JDBC");
         config.setMaximumPoolSize(properties.poolSize());
         config.setMinimumIdle(1);
+        // Error 3 (concurrencia): busy_timeout evita fallos al pelear el lock de SQLite entre requests.
+        config.setConnectionInitSql("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
 
         log.info("Using SQLite database file {}", databaseFile);
         return new HikariDataSource(config);

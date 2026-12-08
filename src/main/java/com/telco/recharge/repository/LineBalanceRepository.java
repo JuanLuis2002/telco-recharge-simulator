@@ -41,6 +41,28 @@ public class LineBalanceRepository {
                 balanceUsd, dataMb, Timestamps.now(), phoneLineId);
     }
 
+    /**
+     * Error 3 (concurrencia): acredita USD y/o datos de forma atomica
+     * para que las recargas concurrentes no pierdan actualizaciones.
+     */
+    public int creditBalance(long phoneLineId, BigDecimal usdDelta, long dataMbDelta) {
+        return jdbcTemplate.update(
+                "UPDATE line_balances SET balance_usd = balance_usd + ?, data_mb = data_mb + ?, "
+                        + "updated_at = ? WHERE phone_line_id = ?",
+                usdDelta, dataMbDelta, Timestamps.now(), phoneLineId);
+    }
+
+    /**
+     * Error 3 (concurrencia): debita USD y datos de forma atomica solo si hay saldo y paquete.
+     * Devuelve 0 si no se actualizo la fila por fondos o paquete insuficientes.
+     */
+    public int debitIfSufficient(long phoneLineId, BigDecimal usdAmount, long dataMbAmount) {
+        return jdbcTemplate.update(
+                "UPDATE line_balances SET balance_usd = balance_usd - ?, data_mb = data_mb - ?, "
+                        + "updated_at = ? WHERE phone_line_id = ? AND balance_usd >= ? AND data_mb >= ?",
+                usdAmount, dataMbAmount, Timestamps.now(), phoneLineId, usdAmount, dataMbAmount);
+    }
+
     public long insert(long phoneLineId, BigDecimal balanceUsd, long dataMb) {
         jdbcTemplate.update(
                 "INSERT INTO line_balances (phone_line_id, balance_usd, data_mb, updated_at) "
