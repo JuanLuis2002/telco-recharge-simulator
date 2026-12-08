@@ -4,12 +4,15 @@ import { useFrmBusquedaCliente } from './FrmBusquedaCliente.js'
 const {
   searchType,
   searchValue,
+  inputHint,
   loading,
   alertType,
   alertMessage,
   customer,
   searchTypes,
   lines,
+  onSearchTypeChange,
+  onSearchValueInput,
   buscar,
 } = useFrmBusquedaCliente()
 </script>
@@ -25,14 +28,22 @@ const {
 
     <v-row dense>
       <v-col cols="12" md="4">
-        <v-select v-model="searchType" :items="searchTypes" label="Tipo de busqueda" hide-details />
+        <v-select
+          :model-value="searchType"
+          :items="searchTypes"
+          label="Tipo de busqueda"
+          hide-details
+          @update:model-value="onSearchTypeChange"
+        />
       </v-col>
       <v-col cols="12" md="5">
         <v-text-field
-          v-model="searchValue"
+          :model-value="searchValue"
           label="Valor"
-          hide-details
+          :hint="inputHint"
+          persistent-hint
           @keyup.enter="buscar"
+          @update:model-value="onSearchValueInput"
         />
       </v-col>
       <v-col cols="12" md="3" class="d-flex align-center">

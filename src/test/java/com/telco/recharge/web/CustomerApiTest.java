@@ -33,8 +33,22 @@ class CustomerApiTest extends AbstractApiTest {
     }
 
     @Test
+    void findsCustomerByDocumentPrefix() {
+        CustomerResponse customer = get("/api/customers?documentNumber=06123456", CustomerResponse.class);
+
+        assertThat(customer.fullName()).isEqualTo("Carlos Mejia");
+    }
+
+    @Test
     void findsCustomerByMsisdn() {
         CustomerResponse customer = get("/api/customers?msisdn=" + ACTIVE_MSISDN, CustomerResponse.class);
+
+        assertThat(customer.documentNumber()).isEqualTo("04512345-7");
+    }
+
+    @Test
+    void findsCustomerByMsisdnPrefix() {
+        CustomerResponse customer = get("/api/customers?msisdn=503700011", CustomerResponse.class);
 
         assertThat(customer.documentNumber()).isEqualTo("04512345-7");
     }

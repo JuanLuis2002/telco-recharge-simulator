@@ -36,20 +36,39 @@ public class CustomerRepository {
     }
 
     public Optional<Customer> findByDocumentNumber(String documentNumber) {
-        List<Customer> found = jdbcTemplate.query(
+        List<Customer> exact = jdbcTemplate.query(
                 "SELECT id, full_name, document_number, email, status, created_at "
                         + "FROM customers WHERE document_number = ?",
                 ROW_MAPPER, documentNumber);
-        return found.stream().findFirst();
+        if (!exact.isEmpty()) {
+            return exact.stream().findFirst();
+        }
+
+        List<Customer> byPrefix = jdbcTemplate.query(
+                "SELECT id, full_name, document_number, email, status, created_at "
+                        + "FROM customers WHERE document_number LIKE ? ORDER BY id LIMIT 1",
+                ROW_MAPPER, documentNumber + "%");
+        return byPrefix.stream().findFirst();
     }
 
     public Optional<Customer> findByMsisdn(String msisdn) {
-        List<Customer> found = jdbcTemplate.query(
+        List<Customer> exact = jdbcTemplate.query(
                 "SELECT c.id, c.full_name, c.document_number, c.email, c.status, c.created_at "
                         + "FROM customers c "
                         + "JOIN phone_lines l ON l.customer_id = c.id "
                         + "WHERE l.msisdn = ?",
                 ROW_MAPPER, msisdn);
-        return found.stream().findFirst();
+        if (!exact.isEmpty()) {
+            return exact.stream().findFirst();
+        }
+
+        List<Customer> byPrefix = jdbcTemplate.query(
+                "SELECT c.id, c.full_name, c.document_number, c.email, c.status, c.created_at "
+                        + "FROM customers c "
+                        + "JOIN phone_lines l ON l.customer_id = c.id "
+                        + "WHERE l.msisdn LIKE ? "
+                        + "ORDER BY c.id LIMIT 1",
+                ROW_MAPPER, msisdn + "%");
+        return byPrefix.stream().findFirst();
     }
 }

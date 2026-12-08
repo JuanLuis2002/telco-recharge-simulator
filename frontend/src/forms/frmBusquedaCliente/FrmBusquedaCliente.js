@@ -15,7 +15,47 @@ export function useFrmBusquedaCliente() {
     { title: 'ID cliente', value: 'id' },
   ]
 
+  const inputHint = computed(() => {
+    if (searchType.value === 'document') {
+      return 'Formato DUI: 04512345-7 (se formatea automatico)'
+    }
+    if (searchType.value === 'id') {
+      return 'Solo numeros'
+    }
+    return 'Solo numeros (ejemplo: 50370001111)'
+  })
+
   const lines = computed(() => customer.value?.lines || [])
+
+  function formatDui(rawValue) {
+    const digits = String(rawValue || '')
+      .replace(/\D/g, '')
+      .slice(0, 9)
+    if (digits.length <= 8) {
+      return digits
+    }
+    return `${digits.slice(0, 8)}-${digits.slice(8)}`
+  }
+
+  function normalizeValueByType(type, rawValue) {
+    const text = String(rawValue || '')
+    if (type === 'document') {
+      return formatDui(text)
+    }
+    if (type === 'id') {
+      return text.replace(/\D/g, '').slice(0, 18)
+    }
+    return text.replace(/\D/g, '').slice(0, 11)
+  }
+
+  function onSearchTypeChange(type) {
+    searchType.value = type
+    searchValue.value = normalizeValueByType(type, searchValue.value)
+  }
+
+  function onSearchValueInput(value) {
+    searchValue.value = normalizeValueByType(searchType.value, value)
+  }
 
   function mensajeNoEncontrado(tipo, valor) {
     if (tipo === 'id') {
@@ -41,6 +81,12 @@ export function useFrmBusquedaCliente() {
       alertType.value = 'warning'
       alertMessage.value =
         'El id de cliente debe ser un numero. Si buscas por documento, cambia el tipo a Documento.'
+      return
+    }
+
+    if (searchType.value === 'document' && !/^\d{8}-\d$/.test(value)) {
+      alertType.value = 'warning'
+      alertMessage.value = 'El documento debe tener formato DUI: 04512345-7.'
       return
     }
 
@@ -72,12 +118,15 @@ export function useFrmBusquedaCliente() {
   return {
     searchType,
     searchValue,
+    inputHint,
     loading,
     alertType,
     alertMessage,
     customer,
     searchTypes,
     lines,
+    onSearchTypeChange,
+    onSearchValueInput,
     buscar,
   }
 }
