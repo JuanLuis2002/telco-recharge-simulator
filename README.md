@@ -138,3 +138,72 @@ src/main/resources/db
 - A short note describing what you found, how you reproduced each defect and what you changed.
 
 Do not rewrite the project from scratch: work on top of it, keeping the API contract.
+
+## Deployed API (VPS)
+
+Base URL: `http://213.199.47.230:8080`
+
+| Method | Endpoint | What it does | JSON body |
+|--------|----------|--------------|-----------|
+| `GET` | `/api/customers/{customerId}` | Returns a customer with lines and balances | — (no body) |
+| `GET` | `/api/customers?documentNumber=…` | Lookup customer by document number | — (query param) |
+| `GET` | `/api/customers?msisdn=…` | Lookup customer by phone line (msisdn) | — (query param) |
+| `POST` | `/api/lines/{msisdn}/recharges` | Recharge USD balance or data package | see below |
+| `GET` | `/api/lines/{msisdn}/recharges` | Recharge history for a line | — (no body) |
+| `POST` | `/api/lines/{msisdn}/transactions/simulate` | Simulate call / SMS / data usage and charge | see below |
+| `GET` | `/api/lines/{msisdn}/transactions` | Usage history for a line | — (no body) |
+| `GET` | `/api/tariffs` | List configured tariffs | — (no body) |
+
+### Recharge JSON (`POST /api/lines/{msisdn}/recharges`)
+
+```json
+{ "rechargeType": "BALANCE_USD", "amountInput": 5.00 }
+```
+
+```json
+{ "rechargeType": "DATA_MB", "amountInput": 500 }
+```
+
+```json
+{ "rechargeType": "DATA_GB", "amountInput": 2 }
+```
+
+`rechargeType`: `BALANCE_USD` | `DATA_MB` | `DATA_GB`  
+`amountInput`: number (USD amount, MB, or GB; `1 GB = 1024 MB`)
+
+### Usage simulation JSON (`POST /api/lines/{msisdn}/transactions/simulate`)
+
+```json
+{ "transactionType": "CALL_MIN", "quantity": 3 }
+```
+
+```json
+{ "transactionType": "SMS", "quantity": 1 }
+```
+
+```json
+{ "transactionType": "NAVIGATION_MB", "quantity": 150 }
+```
+
+`transactionType`: `CALL_MIN` | `SMS` | `NAVIGATION_MB`  
+`quantity`: number (minutes, SMS count, or MB)
+
+### Examples against the VPS
+
+```bash
+curl -s http://213.199.47.230:8080/api/customers/1
+
+curl -s "http://213.199.47.230:8080/api/customers?documentNumber=04512345-7"
+
+curl -s "http://213.199.47.230:8080/api/customers?msisdn=50370001111"
+
+curl -s -X POST http://213.199.47.230:8080/api/lines/50370001111/recharges \
+  -H "Content-Type: application/json" \
+  -d "{\"rechargeType\":\"BALANCE_USD\",\"amountInput\":5.00}"
+
+curl -s -X POST http://213.199.47.230:8080/api/lines/50370001111/transactions/simulate \
+  -H "Content-Type: application/json" \
+  -d "{\"transactionType\":\"CALL_MIN\",\"quantity\":3}"
+
+curl -s http://213.199.47.230:8080/api/tariffs
+```
