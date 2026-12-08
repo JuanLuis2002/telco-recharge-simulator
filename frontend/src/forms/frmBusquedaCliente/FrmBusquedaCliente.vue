@@ -26,7 +26,7 @@ const {
       </div>
     </div>
 
-    <v-row dense>
+    <v-row dense align="center">
       <v-col cols="12" md="4">
         <v-select
           :model-value="searchType"
@@ -40,18 +40,20 @@ const {
         <v-text-field
           :model-value="searchValue"
           label="Valor"
-          :hint="inputHint"
-          persistent-hint
+          hide-details
           @keyup.enter="buscar"
           @update:model-value="onSearchValueInput"
         />
       </v-col>
-      <v-col cols="12" md="3" class="d-flex align-center">
+      <v-col cols="12" md="3" class="d-flex align-center justify-center">
         <v-btn color="primary" block size="large" :loading="loading" @click="buscar">
           Buscar
         </v-btn>
       </v-col>
     </v-row>
+    <div class="text-caption text-medium-emphasis mt-2">
+      {{ inputHint }}
+    </div>
 
     <v-alert
       v-if="alertMessage"

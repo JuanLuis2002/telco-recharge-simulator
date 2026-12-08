@@ -17,12 +17,12 @@ export function useFrmBusquedaCliente() {
 
   const inputHint = computed(() => {
     if (searchType.value === 'document') {
-      return 'Formato DUI: 04512345-7 (se formatea automatico)'
+      return 'Parcial o completo. Ejemplo: 045123 o 04512345-7'
     }
     if (searchType.value === 'id') {
       return 'Solo numeros'
     }
-    return 'Solo numeros (ejemplo: 50370001111)'
+    return 'Parcial o completo. Ejemplo: 5037000 o 50370001111'
   })
 
   const lines = computed(() => customer.value?.lines || [])
@@ -84,9 +84,15 @@ export function useFrmBusquedaCliente() {
       return
     }
 
-    if (searchType.value === 'document' && !/^\d{8}-\d$/.test(value)) {
+    if (searchType.value === 'document' && !/^[\d-]+$/.test(value)) {
       alertType.value = 'warning'
-      alertMessage.value = 'El documento debe tener formato DUI: 04512345-7.'
+      alertMessage.value = 'El documento solo admite numeros (el guion se agrega solo).'
+      return
+    }
+
+    if (searchType.value === 'msisdn' && !/^\d+$/.test(value)) {
+      alertType.value = 'warning'
+      alertMessage.value = 'La linea (MSISDN) solo admite numeros.'
       return
     }
 
