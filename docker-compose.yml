@@ -12,6 +12,7 @@ services:
       TELCO_DATABASE_POOL_SIZE: 5
     volumes:
       - telco-data:/app/data
+    mem_limit: 1g
     restart: unless-stopped
 
 volumes:
