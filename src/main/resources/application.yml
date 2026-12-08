@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: telco-recharge-simulator
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+
+telco:
+  database:
+    path: ${TELCO_DATABASE_PATH:./data/telco.db}
+    pool-size: ${TELCO_DATABASE_POOL_SIZE:5}
+
+logging:
+  level:
+    com.telco.recharge: INFO

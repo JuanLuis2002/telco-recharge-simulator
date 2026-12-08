@@ -1,0 +1,10 @@
+.git
+target
+data
+odd
+.idea
+*.iml
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
