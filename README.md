@@ -185,6 +185,15 @@ Trabajo aplicado en la rama `develop` del fork.
 - **Fix:** `BigDecimal` + `setScale(4, HALF_UP)` en cobro y lecturas de saldo.
 - **Prueba:** `completesAnSmsAndChargesTheTariff`.
 
+## Documentacion interactiva (Scalar)
+
+Con la API levantada:
+
+- Scalar (probar endpoints): `http://localhost:8080/scalar`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+En la VPS: `http://213.199.47.230:8080/scalar`
+
 ## API desplegada (VPS)
 
 URL base: `http://213.199.47.230:8080`

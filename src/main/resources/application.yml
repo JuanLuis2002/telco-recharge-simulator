@@ -17,6 +17,15 @@ telco:
     path: ${TELCO_DATABASE_PATH:./data/telco.db}
     pool-size: ${TELCO_DATABASE_POOL_SIZE:5}
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+scalar:
+  enabled: true
+  path: /scalar
+  url: /v3/api-docs
+
 logging:
   level:
     com.telco.recharge: INFO
