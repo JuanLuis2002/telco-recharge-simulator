@@ -27,12 +27,17 @@ public class PhoneLineRepository {
 
     private static final RowMapper<CustomerProfile.LineView> LINE_VIEW_MAPPER = (rs, rowNum) -> {
         PhoneLine line = LINE_MAPPER.mapRow(rs, rowNum);
+        long balanceId = rs.getLong("balance_id");
+        if (rs.wasNull()) {
+            // Linea sin fila en line_balances (caso seed 50370005555).
+            return new CustomerProfile.LineView(line, null);
+        }
         BigDecimal balanceUsd = rs.getBigDecimal("balance_usd");
         if (balanceUsd != null) {
             balanceUsd = balanceUsd.setScale(4, RoundingMode.HALF_UP);
         }
         LineBalance balance = new LineBalance(
-                rs.getLong("balance_id"),
+                balanceId,
                 line.id(),
                 balanceUsd,
                 rs.getLong("data_mb"),
@@ -67,7 +72,7 @@ public class PhoneLineRepository {
                 "SELECT l.id, l.customer_id, l.msisdn, l.line_status, l.is_primary, l.activated_at, "
                         + "b.id AS balance_id, b.balance_usd, b.data_mb, b.updated_at AS balance_updated_at "
                         + "FROM phone_lines l "
-                        + "INNER JOIN line_balances b ON b.phone_line_id = l.id "
+                        + "LEFT JOIN line_balances b ON b.phone_line_id = l.id "
                         + "WHERE l.customer_id = ? "
                         + "ORDER BY l.is_primary DESC, l.id ASC",
                 LINE_VIEW_MAPPER, customerId);

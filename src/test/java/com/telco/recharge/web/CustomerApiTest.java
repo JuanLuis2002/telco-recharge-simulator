@@ -30,6 +30,14 @@ class CustomerApiTest extends AbstractApiTest {
         CustomerResponse customer = get("/api/customers?documentNumber=06123456-3", CustomerResponse.class);
 
         assertThat(customer.fullName()).isEqualTo("Carlos Mejia");
+        assertThat(customer.lines())
+                .extracting(CustomerResponse.LineDto::msisdn)
+                .contains("50370003333", "50370005555");
+        assertThat(customer.lines())
+                .filteredOn(line -> "50370005555".equals(line.msisdn()))
+                .singleElement()
+                .extracting(CustomerResponse.LineDto::balance)
+                .isNull();
     }
 
     @Test
